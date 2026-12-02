@@ -9,10 +9,28 @@ import CommentBox from "@/components/AnimeList/CommentBox"
 
 const Page = async ({ params: { id } }) => {
     const anime = await getAnimeResponse(`anime/${id}`)
+
+    if (!anime?.data || Array.isArray(anime.data) || !anime.data.mal_id) {
+        return (
+            <div className="pt-4 px-4">
+                <h3 className="text-color-primary text-2xl">Data anime tidak tersedia</h3>
+                <p className="text-color-primary mt-2">
+                    Gagal memuat data dari MyAnimeList (Jikan API). Silakan coba lagi nanti.
+                </p>
+            </div>
+        )
+    }
+
     const user = await authUserSession()
-    const collection = await prisma.collection.findFirst({
-        where: { user_email: user?.email, anime_mal_id: id }
-    })
+
+    let collection = null
+    try {
+        collection = await prisma.collection.findFirst({
+            where: { user_email: user?.email, anime_mal_id: id }
+        })
+    } catch (error) {
+        console.error("Gagal mengambil data koleksi:", error.message)
+    }
 
     return (
         <>
@@ -36,7 +54,7 @@ const Page = async ({ params: { id } }) => {
                 </div>
                 <div className="w-36 flex flex-col justify-center items-center rounded border border-color-primary p-2">
                     <h3>EPISODE</h3>
-                    <p>{anime.data.scores}</p>
+                    <p>{anime.data.episodes}</p>
                 </div>
             </div>
             <div className="pt-4 px-4 flex sm:flex-nowrap flex-wrap gap-2 text-color-primary">
@@ -53,7 +71,7 @@ const Page = async ({ params: { id } }) => {
                 {user && <CommentInput anime_mal_id={id} user_email={user?.email} username={user?.name} anime_title={anime.data.title} />}
             </div>
             <div>
-                <VideoPlayer youtubeId={anime.data.trailer.youtube_id} />
+                {anime.data.trailer?.youtube_id && <VideoPlayer youtubeId={anime.data.trailer.youtube_id} />}
             </div>
 
         </>

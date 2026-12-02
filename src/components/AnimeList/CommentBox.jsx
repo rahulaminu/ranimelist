@@ -3,7 +3,13 @@ import { log } from 'console';
 import React from 'react'
 
 const CommentBox = async ({ anime_mal_id }) => {
-    const comments = await prisma.comment.findMany({ where: { anime_mal_id } });
+    let comments = []
+
+    try {
+        comments = await prisma.comment.findMany({ where: { anime_mal_id } });
+    } catch (error) {
+        console.error("Gagal mengambil komentar:", error.message)
+    }
     
     return (
         <div className='grid grid-cols-4 gap-4 mb-4'>

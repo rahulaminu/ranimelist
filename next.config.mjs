@@ -6,6 +6,9 @@ const nextConfig = {
                 hostname: "cdn.myanimelist.net"
             },
             {
+                hostname: "**.anilist.co"
+            },
+            {
                 hostname: "avatars.githubusercontent.com"
             }
         ]
